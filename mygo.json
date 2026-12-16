@@ -1,0 +1,37 @@
+{
+  "name": "TicketCove",
+  "slug": "ticketcove",
+  "identifier": "dev.ticketcove.app",
+  "version": "0.1.0",
+  "icon": "resources/icon.png",
+  "main": "./cmd/ticketcove",
+  "out": "dist",
+  "macos": {
+    "minimumSystemVersion": "13.0",
+    "infoPlist": {
+      "LSApplicationCategoryType": "public.app-category.productivity",
+      "NSUserNotificationAlertStyle": "banner"
+    }
+  },
+  "linux": {
+    "webview": true,
+    "categories": [
+      "Office",
+      "Development"
+    ],
+    "formats": [
+      "deb",
+      "rpm",
+      "pkgbuild"
+    ]
+  },
+  "android": {
+    "minSdk": 26,
+    "keystore": ".signing/android-release.jks",
+    "keyAlias": "ticketcove",
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.POST_NOTIFICATIONS"
+    ]
+  }
+}
