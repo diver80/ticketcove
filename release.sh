@@ -51,7 +51,6 @@ shopt -s nullglob
 ASSETS=(
   dist/ticketcove-*
   dist/TicketCove-*.zip
-  dist/*.dmg
   dist/android/*.apk
   dist/android/*.aab
   dist/android/*/*.apk
