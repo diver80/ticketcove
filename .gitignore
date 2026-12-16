@@ -1,0 +1,7 @@
+dist/
+build/
+.mygo/
+.signing/
+*.tmp
+.DS_Store
+HANDOFF.md
