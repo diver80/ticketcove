@@ -1,11 +1,11 @@
 cask "ticketcove" do
-  version "0.1.0"
-  sha256 "d2ffa32112f9ded9681cf5c5fbec5ddc92c365e6aa808e983005b4cc37021b50"
+  version "0.1.1"
+  sha256 "a9c2238e1c27866e328c5c3f750cceddb3b71e4883ef4adc68e721b7d4b4790e"
 
   url "https://github.com/diver80/ticketcove/releases/download/v#{version}/ticketcove-#{version}.dmg"
   name "TicketCove"
   desc "Unified Kanban board & menu-bar companion for Jira and ServiceNow"
-  homepage "https://github.com/diver80/ticketcove"
+  homepage "https://diver80.github.io/ticketcove/"
 
   depends_on macos: :ventura
 
