@@ -11,9 +11,11 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/camera"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/diver80/ticketcove/internal/jira"
+	"github.com/diver80/ticketcove/internal/lansync"
 	"github.com/diver80/ticketcove/internal/servicenow"
 	"github.com/diver80/ticketcove/internal/source"
 	"github.com/diver80/ticketcove/internal/transport"
@@ -38,10 +40,15 @@ type desktopShell struct {
 	mu          sync.Mutex
 }
 
-// Run starts the desktop app and returns when it quits.
+func isMobileOS() bool {
+	return runtime.GOOS == "android" || runtime.GOOS == "ios"
+}
+
+// Run starts the desktop/mobile app and returns when it quits.
 // jqaPath is the optional ~/.jira-quick-access/config.json path for first-run migration.
 func Run(ctx context.Context, store source.Store, jqaPath string) error {
 	mygo.App.SetName("TicketCove")
+	isMobile := isMobileOS()
 	a := newApp(store, jqaPath)
 	sh := &desktopShell{
 		app:         a,
@@ -50,14 +57,19 @@ func Run(ctx context.Context, store source.Store, jqaPath string) error {
 		pollResetCh: make(chan struct{}, 1),
 	}
 
-	mygo.App.SetMenu(sh.appMenu())
+	if !isMobile {
+		mygo.App.SetMenu(sh.appMenu())
+	}
 
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
 		sh.quitting = true
+		a.stopLANQR()
 	})
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
-		mygo.GlobalShortcut.UnregisterAll()
-		sh.destroyAllTrays()
+		if !isMobile {
+			mygo.GlobalShortcut.UnregisterAll()
+			sh.destroyAllTrays()
+		}
 	})
 	mygo.App.OnWindowAllClosed(func() {
 		if len(sh.trays) == 0 {
@@ -69,6 +81,19 @@ func Run(ctx context.Context, store source.Store, jqaPath string) error {
 			sh.showMain()
 		}
 	})
+	mygo.App.OnOpenURL(func(rawURL string) {
+		if !lansync.IsPairingLink(rawURL) {
+			return
+		}
+		if sh.win == nil || sh.win.IsDestroyed() {
+			a.pendingPairURI = rawURL
+			return
+		}
+		sh.win.Update(func() {
+			sh.showMain()
+			a.offerPairingLink(rawURL)
+		})
+	})
 	mygo.App.OnNotificationClick(func(id string) {
 		if sh.win != nil && !sh.win.IsDestroyed() {
 			sh.win.Update(func() { a.handleNotificationClick(id) })
@@ -76,18 +101,29 @@ func Run(ctx context.Context, store source.Store, jqaPath string) error {
 	})
 
 	mygo.App.WhenReady(func() {
-		win := mygo.NewWindow(mygo.WindowOptions{
-			Title:     "TicketCove",
-			Width:     1280,
-			Height:    820,
-			MinWidth:  860,
-			MinHeight: 540,
-			StateKey:  "ticketcove-main",
-			Content:   ui.View(a.view),
-		})
+		winOpts := mygo.WindowOptions{
+			Title:    "TicketCove",
+			StateKey: "ticketcove-main",
+			Content:  ui.View(a.view),
+		}
+		if !isMobile {
+			winOpts.Width = 1280
+			winOpts.Height = 820
+			winOpts.MinWidth = 860
+			winOpts.MinHeight = 540
+		}
+		win := mygo.NewWindow(winOpts)
 		sh.win = win
-		if icon := RenderAppIconPNG(256); len(icon) > 0 {
-			_ = win.SetIcon(icon)
+		if !isMobile {
+			if icon := RenderAppIconPNG(256); len(icon) > 0 {
+				_ = win.SetIcon(icon)
+			}
+		} else {
+			qrHost := newMygoCameraQRHost(win)
+			a.liveQRHost = qrHost
+			mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
+				qrHost.Stop()
+			})
 		}
 		win.OnClose(func(e *mygo.CloseEvent) {
 			// Keep running in the menu bar when closed normally.
@@ -153,7 +189,14 @@ func Run(ctx context.Context, store source.Store, jqaPath string) error {
 			}
 		}
 
-		win.Update(a.load)
+		win.Update(func() {
+			a.load()
+			if a.pendingPairURI != "" {
+				raw := a.pendingPairURI
+				a.pendingPairURI = ""
+				a.offerPairingLink(raw)
+			}
+		})
 
 		// Background polling loop that reacts to interval changes.
 		go func() {
@@ -230,7 +273,7 @@ func (sh *desktopShell) toggleFlyoutFor(key, sourceFilter string) {
 }
 
 func (sh *desktopShell) syncTrays() {
-	if sh.quitting {
+	if sh.quitting || isMobileOS() {
 		return
 	}
 	items := sh.app.items.Peek()
@@ -535,6 +578,13 @@ func (sh *desktopShell) appMenu() *mygo.Menu {
 }
 
 func (sh *desktopShell) applySettings() {
+	if isMobileOS() {
+		select {
+		case sh.pollResetCh <- struct{}{}:
+		default:
+		}
+		return
+	}
 	// Global hotkey ⌥⌘J.
 	wantHotkey := !sh.app.settings.GlobalHotKeyDisabled
 	if wantHotkey && !sh.hotkeyBound {
@@ -651,4 +701,60 @@ func newSourceView(win *mygo.Window, src source.Source) (*mygo.WebView, error) {
 		return nil
 	})
 	return wv, nil
+}
+
+// mygoCameraQRHost wraps mygo/plugins/camera for live in-app QR scanning on Android/iOS.
+type mygoCameraQRHost struct {
+	mu  sync.Mutex
+	win *mygo.Window
+	cam *camera.Camera
+}
+
+func newMygoCameraQRHost(win *mygo.Window) *mygoCameraQRHost {
+	return &mygoCameraQRHost{win: win}
+}
+
+func (h *mygoCameraQRHost) Start(onCode func(text string)) error {
+	h.Stop()
+	h.mu.Lock()
+	win := h.win
+	h.mu.Unlock()
+	if win == nil || win.IsDestroyed() {
+		return fmt.Errorf("camera window unavailable")
+	}
+	cam, err := camera.New(win, camera.Options{
+		Front: false,
+		OnCode: func(code camera.Code) {
+			if onCode != nil && code.Text != "" {
+				onCode(code.Text)
+			}
+		},
+	})
+	if err != nil {
+		return err
+	}
+	h.mu.Lock()
+	h.cam = cam
+	h.mu.Unlock()
+	return nil
+}
+
+func (h *mygoCameraQRHost) Widget() ui.NativeWebView {
+	h.mu.Lock()
+	cam := h.cam
+	h.mu.Unlock()
+	if cam == nil {
+		return nil
+	}
+	return cam
+}
+
+func (h *mygoCameraQRHost) Stop() {
+	h.mu.Lock()
+	cam := h.cam
+	h.cam = nil
+	h.mu.Unlock()
+	if cam != nil {
+		cam.Destroy()
+	}
 }

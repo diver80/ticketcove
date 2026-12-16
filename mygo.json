@@ -2,10 +2,11 @@
   "name": "TicketCove",
   "slug": "ticketcove",
   "identifier": "dev.ticketcove.app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "icon": "resources/icon.png",
   "main": "./cmd/ticketcove",
   "out": "dist",
+  "urlSchemes": ["ticketcove-pair"],
   "macos": {
     "minimumSystemVersion": "13.0",
     "infoPlist": {
@@ -28,10 +29,11 @@
   "android": {
     "minSdk": 26,
     "keystore": ".signing/android-release.jks",
-    "keyAlias": "ticketcove",
+    "keyAlias": "mailcove",
     "permissions": [
       "android.permission.INTERNET",
-      "android.permission.POST_NOTIFICATIONS"
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.CAMERA"
     ]
   }
 }

@@ -360,3 +360,36 @@ func TestMailCoveThemesSwitchLive(t *testing.T) {
 		t.Fatalf("expected dark Tokyo Night theme, got %+v", th)
 	}
 }
+
+func TestLANQRTransferFlow(t *testing.T) {
+	sender, _ := testApp(t)
+	s1 := newItem(source.Source{ID: "s1", Name: "Customer A", Kind: source.KindJira, Access: source.AccessToken, BaseURL: "https://a.atlassian.net", Email: "u@a.de", APIToken: "ATATT123", Color: "#38bdf8"})
+	sender.items.Set([]*item{s1})
+	sender.settings.ThemeMode = "preset"
+	sender.settings.ThemePreset = "nord"
+
+	sender.startLANQR()
+	defer sender.stopLANQR()
+	if sender.lanSession == nil || sender.lanQRImg.Peek() == nil || sender.lanURI.Peek() == "" {
+		t.Fatalf("sender LAN QR did not start: msg=%q", sender.lanMsg.Peek())
+	}
+
+	// Receiver accepts pairing link via confirmation dialog.
+	receiver, _ := testApp(t)
+	done := make(chan func(), 1)
+	receiver.post = func(fn func()) { done <- fn }
+	receiver.offerPairingLink(sender.lanURI.Peek())
+	if !receiver.pairLinkOpen.Peek() {
+		t.Fatal("pairing link dialog did not open")
+	}
+	receiver.confirmPairingLink()
+	select {
+	case fn := <-done:
+		fn()
+	case <-time.After(5 * time.Second):
+		t.Fatal("LAN import did not complete")
+	}
+	if len(receiver.items.Peek()) != 1 || receiver.items.Peek()[0].src.Name != "Customer A" || receiver.settings.ThemePreset != "nord" {
+		t.Fatalf("receiver state after LAN QR = items:%d theme:%q msg:%q", len(receiver.items.Peek()), receiver.settings.ThemePreset, receiver.lanMsg.Peek())
+	}
+}

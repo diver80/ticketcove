@@ -2,7 +2,10 @@ module github.com/diver80/ticketcove
 
 go 1.27.4
 
-require github.com/egoist/mygo v1.0.0-beta.13
+require (
+	github.com/egoist/mygo v1.0.0-beta.13
+	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
+)
 
 require (
 	github.com/cloudflare/circl v1.6.2 // indirect

@@ -14,6 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/diver80/ticketcove/internal/jira"
+	"github.com/diver80/ticketcove/internal/lansync"
 	"github.com/diver80/ticketcove/internal/servicenow"
 	"github.com/diver80/ticketcove/internal/source"
 	"github.com/diver80/ticketcove/internal/status"
@@ -191,6 +192,20 @@ type App struct {
 	uiTheme *ui.Signal[*ui.Theme]
 	palette theme.Palette
 
+	// LAN QR config transfer state.
+	lanSession     *lansync.Session
+	liveQRHost     LiveQRScannerHost
+	lanQRImg       *ui.Signal[ui.ImageSource]
+	lanURI         *ui.Signal[string]
+	lanImportURI   *ui.Signal[string]
+	lanMsg         *ui.Signal[string]
+	lanErr         *ui.Signal[bool]
+	lanBusy        *ui.Signal[bool]
+	lanLiveScan    *ui.Signal[bool]
+	pairLinkOpen   *ui.Signal[bool]
+	pairLinkURI    *ui.Signal[string]
+	pendingPairURI string
+
 	// Settings dialog state.
 	settingsOpen    *ui.Signal[bool]
 	sTheme          *ui.Signal[string]
@@ -257,6 +272,15 @@ func newApp(store source.Store, jqaPath string) *App {
 		fChangesOn:          ui.NewSignal(true),
 		fErr:                ui.NewSignal(""),
 		uiTheme:             ui.NewSignalFunc[*ui.Theme](nil, nil),
+		lanQRImg:            ui.NewSignalFunc[ui.ImageSource](nil, nil),
+		lanURI:              ui.NewSignal(""),
+		lanImportURI:        ui.NewSignal(""),
+		lanMsg:              ui.NewSignal(""),
+		lanErr:              ui.NewSignal(false),
+		lanBusy:             ui.NewSignal(false),
+		lanLiveScan:         ui.NewSignal(false),
+		pairLinkOpen:        ui.NewSignal(false),
+		pairLinkURI:         ui.NewSignal(""),
 		settingsOpen:        ui.NewSignal(false),
 		sTheme:              ui.NewSignal(themeLabelFor("auto", "")),
 		sPoll:               ui.NewSignal("300"),

@@ -47,7 +47,7 @@ cask "ticketcove" do
   url "https://github.com/diver80/ticketcove/releases/download/v#{version}/ticketcove-#{version}.dmg"
   name "TicketCove"
   desc "Unified Kanban board & menu-bar companion for Jira and ServiceNow"
-  homepage "https://github.com/diver80/ticketcove"
+  homepage "https://diver80.github.io/ticketcove/"
 
   depends_on macos: :ventura
 
@@ -78,7 +78,7 @@ EOF
 cat > "$ROOT_DIR/packaging/homebrew/Formula/ticketcove.rb" <<EOF
 class Ticketcove < Formula
   desc "Unified Kanban board & menu-bar companion for Jira and ServiceNow"
-  homepage "https://github.com/diver80/ticketcove"
+  homepage "https://diver80.github.io/ticketcove/"
   version "${VERSION}"
   license "MIT"
 
