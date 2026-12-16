@@ -198,7 +198,7 @@ fi
 echo "==> Writing SHA256 checksums..."
 shopt -s nullglob
 ASSETS=()
-for f in "$DIST_DIR"/ticketcove-* "$DIST_DIR"/TicketCove-*.zip "$DIST_DIR"/*.dmg; do
+for f in "$DIST_DIR"/ticketcove-* "$DIST_DIR"/TicketCove-*.zip; do
   [[ -f "$f" ]] && ASSETS+=("$(basename "$f")")
 done
 for sub in packages android; do

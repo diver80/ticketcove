@@ -1,6 +1,6 @@
 cask "ticketcove" do
   version "0.1.0"
-  sha256 "REPLACE_WITH_DMG_SHA256"
+  sha256 "d2ffa32112f9ded9681cf5c5fbec5ddc92c365e6aa808e983005b4cc37021b50"
 
   url "https://github.com/diver80/ticketcove/releases/download/v#{version}/ticketcove-#{version}.dmg"
   name "TicketCove"
