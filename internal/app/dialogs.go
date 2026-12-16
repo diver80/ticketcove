@@ -145,6 +145,10 @@ func (a *App) settingsDialog() {
 
 		ui.Divider()
 
+		a.lanQRSettingsSection()
+
+		ui.Divider()
+
 		ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 			ui.Button("Import from Jira Quick Access").OnClick(a.importFromQuickAccess)
 			ui.Spacer()
@@ -155,8 +159,14 @@ func (a *App) settingsDialog() {
 		})
 
 		ui.Row().Style(s.Gap(8), s.Justify(s.End)).Children(func() {
-			ui.Button("Cancel").OnClick(func() { a.settingsOpen.Set(false) })
-			ui.PrimaryButton("Save").OnClick(a.submitSettings)
+			ui.Button("Cancel").OnClick(func() {
+				a.stopLANQR()
+				a.settingsOpen.Set(false)
+			})
+			ui.PrimaryButton("Save").OnClick(func() {
+				a.stopLANQR()
+				a.submitSettings()
+			})
 		})
 	})
 }

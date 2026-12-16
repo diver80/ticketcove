@@ -14,7 +14,7 @@ import (
 	"github.com/diver80/ticketcove/internal/source"
 )
 
-var version = "0.1.0-dev"
+var version = "0.1.1-dev"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--version" {

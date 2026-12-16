@@ -1,6 +1,8 @@
 # TicketCove
 
-One native desktop workspace for tickets across multiple **Jira** (Cloud & Data Center) and **ServiceNow** instances, built in Go on [mygo](https://mygo.run) in the visual family of [MailCove](https://github.com/diver80/mailcove).
+One native desktop & Android workspace for tickets across multiple **Jira** (Cloud & Data Center) and **ServiceNow** instances, built in Go on [mygo](https://mygo.run) in the visual family of [MailCove](https://github.com/diver80/mailcove).
+
+🌐 **Website (EN / DE):** [diver80.github.io/ticketcove](https://diver80.github.io/ticketcove/)
 
 ## Features
 
@@ -13,6 +15,7 @@ One native desktop workspace for tickets across multiple **Jira** (Cloud & Data 
 - **Changes & Comments Tab:** Tracks Jira status/field changes, new/edited comments, `@mentions`, and tickets entering/leaving your filter — works for both API-token and browser-session Jira sources, with unread badges and desktop notifications.
 - **Atlassian Cloud Live Status:** Built-in status monitor for Jira Software, JSM, Confluence, Bitbucket, Migrations, Analytics, Rovo, and Rovo Dev.
 - **MailCove & Omarchy Themes:** Includes all 24 MailCove palettes (*Diver*, *Diver Light*, *Tokyo Night*, *Catppuccin Mocha/Latte*, *Nord*, *Gruvbox*, *Kanagawa*, *Rosé Pine*, *Everforest*, *Osaka Jade*, …) plus *Auto (System / Omarchy)* and *Omarchy Live* (`colors.toml`).
+- **Encrypted LAN QR Config Sync:** One-shot, 3-minute AES-256-GCM transfer (`ticketcove-pair://`) over your local Wi-Fi to move sources, API tokens, and themes between Desktop and Android (including live in-app camera QR scanner on mobile).
 - **Zero-Friction Migration:** On first launch without an existing `ticketcove/config.json`, TicketCove reads `~/.jira-quick-access/config.json` (read-only) to import your existing Jira instances and preferences.
 
 ## Installation

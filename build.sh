@@ -182,10 +182,10 @@ if [[ "$BUILD_ANDROID" == "true" ]]; then
     exit 1
   fi
   if [[ -z "${MYGO_ANDROID_KEYSTORE_PASSWORD:-}" ]] && command -v security >/dev/null 2>&1; then
-    MYGO_ANDROID_KEYSTORE_PASSWORD="$(security find-generic-password -s ticketcove-android-keystore -w 2>/dev/null || true)"
+    MYGO_ANDROID_KEYSTORE_PASSWORD="$(security find-generic-password -s ticketcove-android-keystore -w 2>/dev/null || security find-generic-password -s mailcove-android-keystore -w 2>/dev/null || true)"
   fi
   if [[ -z "${MYGO_ANDROID_KEYSTORE_PASSWORD:-}" ]]; then
-    echo "ERROR: set MYGO_ANDROID_KEYSTORE_PASSWORD (or Keychain item ticketcove-android-keystore)." >&2
+    echo "ERROR: set MYGO_ANDROID_KEYSTORE_PASSWORD (or Keychain item ticketcove-android-keystore / mailcove-android-keystore)." >&2
     exit 1
   fi
   export MYGO_ANDROID_KEYSTORE_PASSWORD

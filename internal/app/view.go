@@ -113,6 +113,7 @@ func (a *App) view() {
 	})
 	a.sourceDialog()
 	a.settingsDialog()
+	a.pairLinkDialog()
 }
 
 func (a *App) sidebarView() {
