@@ -28,6 +28,7 @@ func testApp(t *testing.T) (*App, *fakeBrowser) {
 	t.Helper()
 	a := newApp(source.Store{Path: filepath.Join(t.TempDir(), "config.json")}, "")
 	a.now = func() time.Time { return time.Date(2026, 12, 16, 9, 5, 0, 0, time.UTC) }
+	a.saveChangelog = func() { _ = a.changelog.Save() }
 	web := &fakeBrowser{}
 	a.attach = func(it *item) error {
 		if it.src.Access == source.AccessSession {

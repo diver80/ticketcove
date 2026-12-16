@@ -140,6 +140,7 @@ type App struct {
 	onNotify          func(n notificationEvent)
 	copyText          func(text string)
 	openExternal      func(u string)
+	saveChangelog     func()
 	now               func() time.Time
 
 	items         *ui.Signal[[]*item]
@@ -267,6 +268,9 @@ func newApp(store source.Store, jqaPath string) *App {
 		sStatusCheck:        ui.NewSignal(true),
 		sLaunchAtLogin:      ui.NewSignal(false),
 		sErr:                ui.NewSignal(""),
+	}
+	a.saveChangelog = func() {
+		go func() { _ = a.changelog.Save() }()
 	}
 	a.applyTheme()
 	return a
@@ -801,7 +805,7 @@ func (a *App) fetchedOutcome(it *item, out fetchOutcome) {
 			}
 			if changedLog {
 				a.changesRev.Set(a.changelog.Version())
-				go func() { _ = a.changelog.Save() }()
+				a.saveChangelog()
 			}
 		}
 		if len(notifyEntries) > 0 && !a.settings.NotificationsDisabled {
@@ -1000,7 +1004,7 @@ func (a *App) markVisibleChangesRead() {
 		a.changelog.MarkRead(now)
 	}
 	a.changesRev.Set(a.changelog.Version())
-	go func() { _ = a.changelog.Save() }()
+	a.saveChangelog()
 	a.onTraysChanged()
 }
 
